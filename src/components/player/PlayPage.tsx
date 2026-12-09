@@ -7,7 +7,6 @@
  */
 
 import React from "react";
-import "./PlayPage.css";
 import { AlbumDisc } from "@/components/player/AlbumDisc";
 import { LyricsTriplet } from "@/components/player/LyricsTriplet";
 import { LyricsExtendedTriplet } from "@/components/player/LyricsExtendedTriplet";

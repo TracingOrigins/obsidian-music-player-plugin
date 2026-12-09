@@ -13,7 +13,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Platform, TFile } from "obsidian";
-import "./MusicPlayerRoot.css";
 import { ConfirmModal, LibraryPage, NavigationBar, PlayPage } from "@/components";
 import { t } from "@/utils/i18n/i18n";
 import {

@@ -14,7 +14,6 @@ import MusicPlayerPlugin from "@/main";
 import { getTrackCover } from "@/utils/library/coverFinder";
 import { getOrCreateTrackId } from "@/utils/track/id";
 import { renderTrackItemContent } from "@/utils/ui/trackItemRenderer";
-import "@/components/shared/TrackItem.css";
 
 /**
  * 播放队列模态框类

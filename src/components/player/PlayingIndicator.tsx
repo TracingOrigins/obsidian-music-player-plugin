@@ -1,5 +1,4 @@
 import React from "react";
-import "./PlayingIndicator.css";
 import { t } from "@/utils/i18n/i18n";
 
 /**

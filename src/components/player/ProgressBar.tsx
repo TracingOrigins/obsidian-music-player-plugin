@@ -6,7 +6,6 @@
  */
 
 import React from "react";
-import "./ProgressBar.css";
 import { t } from "@/utils/i18n/i18n";
 
 /** 区分单击与双击的延迟（毫秒） */

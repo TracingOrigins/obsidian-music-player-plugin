@@ -20,7 +20,6 @@
  */
 
 import React from "react";
-import "./AlbumDisc.css";
 import { useDiscRotation } from "@/hooks/useDiscRotation";
 import { t } from "@/utils/i18n/i18n";
 import { useDiscSwitchAnimation } from "@/hooks/useDiscSwitchAnimation";

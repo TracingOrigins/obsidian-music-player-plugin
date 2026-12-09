@@ -1,10 +1,10 @@
 {
 	"compilerOptions": {
-		"baseUrl": "src",
 		"paths": {
-			"@/*": ["*"],
-			"buffer-polyfill": ["../node_modules/buffer"]
+			"@/*": ["./src/*"],
+			"buffer-polyfill": ["./node_modules/buffer"]
 		},
+		"skipLibCheck": true,
 		"inlineSourceMap": true,
 		"inlineSources": true,
 		"module": "ESNext",

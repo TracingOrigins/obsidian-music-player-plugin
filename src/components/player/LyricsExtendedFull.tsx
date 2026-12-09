@@ -9,7 +9,6 @@
  */
 
 import React from "react";
-import "./LyricsExtendedFull.css";
 import type { ExtendedLyricLine } from "@/utils/lyrics/extendedParser";
 import { linearFillProgress } from "@/utils/lyrics/charFillProgress";
 import { buildKaraokeUnits } from "@/utils/lyrics/karaokeUnits";

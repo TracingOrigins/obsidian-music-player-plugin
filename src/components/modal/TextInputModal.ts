@@ -7,7 +7,6 @@
 
 import { App } from "obsidian";
 import { BaseModal } from "./BaseModal";
-import "./TextInputModal.css";
 import { t } from "@/utils/i18n/i18n";
 
 /**

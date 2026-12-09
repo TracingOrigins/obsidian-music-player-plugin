@@ -4,7 +4,6 @@
 
 import React from "react";
 import { PlayingIndicator } from "@/components/player/PlayingIndicator";
-import "./LibraryPage.css";
 import { t } from "@/utils/i18n/i18n";
 
 export type TabId = "all" | "favorites" | "playlists" | "artists" | "albums";

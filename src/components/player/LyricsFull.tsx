@@ -9,7 +9,6 @@
  */
 
 import React from "react";
-import "./LyricsFull.css";
 import type { LyricLine } from "@/utils/lyrics/parser";
 import { t } from "@/utils/i18n/i18n";
 

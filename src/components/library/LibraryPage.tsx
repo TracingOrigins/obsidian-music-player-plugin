@@ -17,7 +17,6 @@ import { PlayingIndicator } from "@/components/player/PlayingIndicator";
 import { IconButton } from "@/components/shared/IconButton";
 import { LibraryTabs, type TabId } from "@/components/library/LibraryTabs";
 import { TrackList } from "@/components/library/TrackList";
-import "./LibraryPage.css";
 import { t } from "@/utils/i18n/i18n";
 
 /**

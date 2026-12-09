@@ -6,7 +6,6 @@
  */
 
 import React from "react";
-import "./LyricsTriplet.css";
 
 /**
  * 三行歌词组件的属性接口

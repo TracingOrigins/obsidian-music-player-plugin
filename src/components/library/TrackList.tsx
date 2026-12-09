@@ -14,7 +14,6 @@ import type { ReactLibrarySnapshot, ReactTrackInfo } from "@/types";
 import { PlayingIndicator } from "@/components/player/PlayingIndicator";
 import { IconButton } from "@/components/shared/IconButton";
 import { useLazyTrackCovers } from "@/hooks/useLazyTrackCovers";
-import "./LibraryPage.css";
 import { t } from "@/utils/i18n/i18n";
 
 /**

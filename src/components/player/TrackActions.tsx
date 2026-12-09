@@ -11,7 +11,6 @@
  */
 
 import React from "react";
-import "./TrackActions.css";
 import { IconButton } from "@/components/shared/IconButton";
 import { setIcon } from "obsidian";
 import { t } from "@/utils/i18n/i18n";

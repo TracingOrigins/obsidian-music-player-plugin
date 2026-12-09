@@ -8,7 +8,6 @@
  */
 
 import { App, Modal } from "obsidian";
-import "./BaseModal.css";
 
 /**
  * 基础模态框类
