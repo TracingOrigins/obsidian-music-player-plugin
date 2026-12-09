@@ -19,7 +19,7 @@ import { App, FuzzySuggestModal } from "obsidian";
  */
 export class PlaylistPickerModal extends FuzzySuggestModal<string> {
 	/** Promise 的 resolve 函数，用于返回用户选择的结果 */
-	private resolve: ((value: string | null) => void) | null;
+	private resolve: ((value: string | null) => void) | null = null;
 	/** 是否允许创建新歌单（当前版本已禁用自动创建） */
 	private allowNew: boolean = true;
 	/** 可选择的歌单名称列表 */

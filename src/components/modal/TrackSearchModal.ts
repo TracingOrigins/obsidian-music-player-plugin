@@ -22,7 +22,7 @@ import { renderTrackItemContent } from "@/utils/ui/trackItemRenderer";
  */
 export class TrackSearchModal extends FuzzySuggestModal<TFile> {
 	/** Promise 的 resolve 函数，用于返回用户选择的歌曲文件 */
-	private resolve: ((value: TFile | null) => void) | null;
+	private resolve: ((value: TFile | null) => void) | null = null;
 	/** 可搜索的歌曲文件列表 */
 	private items: TFile[] = [];
 	/** 当前正在播放的歌曲文件（用于高亮显示） */

@@ -16,9 +16,9 @@ import { App, Modal } from "obsidian";
  */
 export abstract class BaseModal<TResult> extends Modal {
 	/** WeakMap to store keydown handlers for each modal instance */
-	private static handlerMap = new WeakMap<BaseModal<unknown>, (e: KeyboardEvent) => void>();
+	private static handlerMap = new WeakMap<object, (e: KeyboardEvent) => void>();
 	/** Promise 的 resolve 函数，用于返回用户的选择结果 */
-	protected resolve: (value: TResult) => void;
+	protected resolve!: (value: TResult) => void;
 	/** 标记用户是否已提交（点击确定或按 Enter） */
 	protected submitted = false;
 

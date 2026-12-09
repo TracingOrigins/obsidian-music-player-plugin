@@ -6,7 +6,7 @@
  * 根据音乐文件夹设置决定监听范围。
  */
 
-import { App, TAbstractFile, TFile } from "obsidian";
+import { App, EventRef, TAbstractFile, TFile } from "obsidian";
 import MusicPlayerPlugin from "@/main";
 import { isSupportedAudioExtension, SUPPORTED_AUDIO_FORMATS } from "@/constants";
 import { LibraryService } from "./LibraryService";
@@ -22,7 +22,7 @@ import { LyricsService } from "./LyricsService";
  * 如果未设置，则监听整个 vault 中的音乐文件。
  */
 export class ListenerService {
-	private vaultEventListeners: Array<() => void> = [];
+	private vaultEventListeners: EventRef[] = [];
 
 	constructor(
 		private app: App,
@@ -173,7 +173,7 @@ export class ListenerService {
 				}
 			}
 		};
-		this.app.vault.on('delete', deleteHandler);
+		this.vaultEventListeners.push(this.app.vault.on('delete', deleteHandler));
 
 		// 监听文件创建事件
 		const createHandler = (file: TAbstractFile) => {
@@ -183,7 +183,7 @@ export class ListenerService {
 				void this.handleFileCreate(file.path);
 			}
 		};
-		this.app.vault.on('create', createHandler);
+		this.vaultEventListeners.push(this.app.vault.on('create', createHandler));
 
 		// 监听文件重命名事件（包括文件移动）
 		// 注意：由于现在使用 Blob URL 播放音频，文件不会被直接占用，
@@ -301,7 +301,7 @@ export class ListenerService {
 			// 情况4：文件从非音乐文件夹移动到非音乐文件夹（都不在音乐文件夹内）
 			// 这种情况不需要处理，因为文件不在音乐文件夹中
 		};
-		this.app.vault.on('rename', renameHandler);
+		this.vaultEventListeners.push(this.app.vault.on('rename', renameHandler));
 
 		// 监听文件修改事件
 		const modifyHandler = (file: TAbstractFile) => {
@@ -312,15 +312,7 @@ export class ListenerService {
 				void this.handleFileModify(file.path);
 			}
 		};
-		this.app.vault.on('modify', modifyHandler);
-
-		// 保存监听器移除函数
-		this.vaultEventListeners.push(
-			() => this.app.vault.off('delete', deleteHandler),
-			() => this.app.vault.off('create', createHandler),
-			() => this.app.vault.off('rename', renameHandler),
-			() => this.app.vault.off('modify', modifyHandler)
-		);
+		this.vaultEventListeners.push(this.app.vault.on('modify', modifyHandler));
 	}
 
 	/**
@@ -330,7 +322,7 @@ export class ListenerService {
 	 */
 	public cleanup(): void {
 		// 移除所有监听器
-		this.vaultEventListeners.forEach(remove => remove());
+		this.vaultEventListeners.forEach(ref => this.app.vault.offref(ref));
 		this.vaultEventListeners = [];
 	}
 }
