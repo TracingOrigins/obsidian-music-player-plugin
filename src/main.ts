@@ -38,10 +38,14 @@ export type PlayMode = 'normal' | 'repeat-all' | 'repeat-one' | 'shuffle';
 export default class MusicPlayerPlugin extends Plugin {
 	/** 插件设置对象，存储所有配置和用户数据 */
 	declare settings: MusicPlayerSettings;
+	/** 状态栏精简控制按钮（用于开关时增删） */
+	private statusBarControls: HTMLElement[] = [];
 	/** 状态栏播放/暂停按钮（用于同步图标） */
 	private statusBarPlayButton: HTMLElement | null = null;
 	/** 当前状态栏播放按钮显示的图标，避免重复 setIcon */
 	private statusBarPlayIconIsPause = false;
+	/** 状态栏播放图标同步定时器 */
+	private statusBarSyncTimer: number | null = null;
 
 	/**
 	 * 插件加载时的初始化方法
@@ -86,9 +90,21 @@ export default class MusicPlayerPlugin extends Plugin {
 		// 添加设置标签页（在 Obsidian 设置中显示）
 		this.addSettingTab(new MusicPlayerSettingTab(this.app, this));
 
-		// 状态栏精简控制按钮（设置开启时注册）
-		if (this.settings.showStatusBarControls) {
-			this.setupStatusBarControls();
+		// 状态栏精简控制按钮（桌面端 + 设置开启时注册，开关变化时即时更新）
+		this.updateStatusBarControls();
+	}
+
+	/**
+	 * 按当前平台和设置同步状态栏控制按钮：仅桌面端且开关开启时显示。
+	 * 设置开关变化时再次调用，无需重启插件。
+	 */
+	updateStatusBarControls() {
+		if (!Platform.isMobile && (this.settings.showStatusBarControls ?? false)) {
+			if (this.statusBarControls.length === 0) {
+				this.setupStatusBarControls();
+			}
+		} else {
+			this.teardownStatusBarControls();
 		}
 	}
 
@@ -104,6 +120,7 @@ export default class MusicPlayerPlugin extends Plugin {
 			el.title = title;
 			setIcon(el, icon);
 			el.addEventListener("click", onClick);
+			this.statusBarControls.push(el);
 			return el;
 		};
 
@@ -118,9 +135,22 @@ export default class MusicPlayerPlugin extends Plugin {
 		});
 
 		// 定期同步播放/暂停图标（仅布尔值变化时更新 DOM）
-		this.registerInterval(
-			window.setInterval(() => this.syncStatusBarPlayIcon(), 300)
-		);
+		this.statusBarSyncTimer = window.setInterval(() => this.syncStatusBarPlayIcon(), 300);
+		this.syncStatusBarPlayIcon();
+	}
+
+	/** 移除状态栏控制按钮并停止图标同步定时器。 */
+	private teardownStatusBarControls() {
+		for (const el of this.statusBarControls) {
+			el.remove();
+		}
+		this.statusBarControls = [];
+		this.statusBarPlayButton = null;
+		this.statusBarPlayIconIsPause = false;
+		if (this.statusBarSyncTimer !== null) {
+			window.clearInterval(this.statusBarSyncTimer);
+			this.statusBarSyncTimer = null;
+		}
 	}
 
 	/**
@@ -165,6 +195,7 @@ export default class MusicPlayerPlugin extends Plugin {
 	onunload() {
 		// 卸载时关闭所有已打开的视图，释放资源
 		// Note: Don't detach leaves in onunload per Obsidian guidelines
+		this.teardownStatusBarControls();
 	}
 
 	/**

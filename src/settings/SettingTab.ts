@@ -2,7 +2,7 @@
  * 设置页面
  * 使用 Obsidian 声明式设置 API（getSettingDefinitions / SettingDefinitionItem）。
  */
-import { App, PluginSettingTab, SettingDefinitionItem, TFile } from 'obsidian';
+import { App, Platform, PluginSettingTab, SettingDefinitionItem, TFile } from 'obsidian';
 import type MusicPlayerPlugin from '../main';
 import { t } from '../utils/i18n/i18n';
 
@@ -24,6 +24,16 @@ export class MusicPlayerSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
+	/**
+	 * 设置值变更后立即同步状态栏控制按钮，无需重启插件。
+	 */
+	override async setControlValue(key: string, value: unknown): Promise<void> {
+		await super.setControlValue(key, value);
+		if (key === 'showStatusBarControls') {
+			this.plugin.updateStatusBarControls();
+		}
+	}
+
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
@@ -36,18 +46,20 @@ export class MusicPlayerSettingTab extends PluginSettingTab {
 				},
 			},
 			{
-				name: t('settings.autoPlay.name'),
-				desc: t('settings.autoPlay.desc'),
+				name: t('settings.statusBarControls.name'),
+				desc: t('settings.statusBarControls.desc'),
+				// 状态栏按钮仅桌面端可用
+				visible: () => !Platform.isMobile,
 				control: {
-					key: 'autoPlayOnOpen',
+					key: 'showStatusBarControls',
 					type: 'toggle',
 				},
 			},
 			{
-				name: t('settings.statusBarControls.name'),
-				desc: t('settings.statusBarControls.desc'),
+				name: t('settings.autoPlay.name'),
+				desc: t('settings.autoPlay.desc'),
 				control: {
-					key: 'showStatusBarControls',
+					key: 'autoPlayOnOpen',
 					type: 'toggle',
 				},
 			},
