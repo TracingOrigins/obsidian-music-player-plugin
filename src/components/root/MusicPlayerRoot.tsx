@@ -16,6 +16,11 @@ import { Platform, TFile } from "obsidian";
 import { ConfirmModal, LibraryPage, NavigationBar, PlayPage } from "@/components";
 import { t } from "@/utils/i18n/i18n";
 import {
+	getDoc,
+	NATIVE_PANEL_EVENT,
+	type NativeNavigateDetail,
+} from "@/utils/nativeInterface";
+import {
 	useLibraryManagement,
 	useLibraryState,
 	useLyricsIndex,
@@ -88,7 +93,45 @@ export function MusicPlayerRoot({ view, navHost }: MusicPlayerRootProps) {
 			setIsRebuilding(false);
 		}
 	}, [libraryManagement, view]);
-	
+
+	// 同步导航状态到 view，原生 pane 菜单据此渲染勾选状态
+	React.useEffect(() => {
+		view.setNativeUiState({ tab: navigation.tab, page: navigation.currentPage });
+	}, [view, navigation.tab, navigation.currentPage]);
+
+	// 原生菜单项不在 React 树内，通过所属 document 上的自定义事件桥接
+	React.useEffect(() => {
+		const doc = getDoc(view.containerEl);
+		const { openLibrary, openDisc, openLyrics } = navigation;
+		const handleNavigate = (event: Event) => {
+			const detail = (event as CustomEvent<NativeNavigateDetail>).detail;
+			if (!detail) return;
+			if (detail.tab === "library") {
+				openLibrary();
+			} else if (detail.page === "lyrics") {
+				openLyrics();
+			} else {
+				openDisc();
+			}
+		};
+		const handleRebuildEvent = () => {
+			void handleRebuild();
+		};
+
+		doc.addEventListener(NATIVE_PANEL_EVENT.navigate, handleNavigate);
+		doc.addEventListener(NATIVE_PANEL_EVENT.rebuild, handleRebuildEvent);
+		return () => {
+			doc.removeEventListener(NATIVE_PANEL_EVENT.navigate, handleNavigate);
+			doc.removeEventListener(NATIVE_PANEL_EVENT.rebuild, handleRebuildEvent);
+		};
+	}, [
+		view,
+		navigation.openLibrary,
+		navigation.openDisc,
+		navigation.openLyrics,
+		handleRebuild,
+	]);
+
 	// 单击库中歌曲：只播放当前歌曲，不切换页面
 	const handlePlayWithClearAction = React.useCallback(
 		(path: string, sectionId?: string) => {

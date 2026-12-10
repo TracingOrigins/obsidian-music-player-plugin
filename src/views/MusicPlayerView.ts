@@ -9,9 +9,16 @@
  * - 非 React 代码（如键盘快捷键）可以直接访问标记为 @internal 的方法
  */
 
-import { ItemView, Notice, TFile, WorkspaceLeaf } from "obsidian";
+import { ItemView, Menu, Notice, TFile, WorkspaceLeaf } from "obsidian";
 import { Root } from "react-dom/client";
 import MusicPlayerPlugin from "@/main";
+import {
+	dispatchPanelEvent,
+	hasNativeChrome,
+	NATIVE_PANEL_EVENT,
+	type NativeNavigateDetail,
+	type NativePanelUiState,
+} from "@/utils/nativeInterface";
 import { KeyboardShortcutHandler, setupKeyboardShortcuts } from "@/utils/keyboard/shortcuts";
 import { QueueModal, TrackSearchModal } from "@/components";
 import type { ReactLibrarySnapshot, ReactPlaybackSnapshot } from "@/types";
@@ -79,6 +86,8 @@ export class MusicPlayerView extends ItemView {
 	private vaultEventListeners: Array<() => void> = [];
 	/** 是否需要重建索引的标识 */
 	private needsRebuild: boolean = false;
+	/** React 侧导航状态镜像，仅用于原生 pane 菜单渲染勾选状态 */
+	private nativeUiState: NativePanelUiState = { tab: "currentDisc", page: "disc" };
 
 	// ========== 状态访问器 ==========
 	// 简化 getter，直接访问 stateService，避免重复调用 getState()
@@ -273,6 +282,72 @@ export class MusicPlayerView extends ItemView {
 	 */
 	getIcon() {
 		return "lucide-music";
+	}
+
+	/** 同步 React 导航状态，供原生界面菜单显示勾选状态 */
+	public setNativeUiState(state: NativePanelUiState) {
+		this.nativeUiState = state;
+	}
+
+	/**
+	 * 原生界面下把 header-nav 的导航按钮同步到 pane 菜单。
+	 *
+	 * 只处理 .nav-header.music-player 中的导航操作，播放控制不在此适配。
+	 * 用 hasNativeChrome 守卫，桌面端与普通移动端行为完全不变。
+	 */
+	onPaneMenu(menu: Menu, source: string): void {
+		super.onPaneMenu(menu, source);
+		if (!hasNativeChrome(this.containerEl)) return;
+
+		const anchor = this.containerEl;
+		const { tab, page } = this.nativeUiState;
+
+		// Obsidian 原生添加的关闭项之后只加这一道分隔，其余导航项连续排列
+		menu.addSeparator();
+
+		menu.addItem((item) =>
+			item.setTitle(t("nav.search")).setIcon("search").onClick(() => this.openSearchModalPublic())
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t("nav.library"))
+				.setIcon("music-2")
+				.setChecked(tab === "library")
+				.onClick(() => {
+					const detail: NativeNavigateDetail = { tab: "library" };
+					dispatchPanelEvent(anchor, NATIVE_PANEL_EVENT.navigate, detail);
+				})
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t("nav.disc"))
+				.setIcon("disc-album")
+				.setChecked(tab === "currentDisc" && page === "disc")
+				.onClick(() => {
+					const detail: NativeNavigateDetail = { tab: "currentDisc", page: "disc" };
+					dispatchPanelEvent(anchor, NATIVE_PANEL_EVENT.navigate, detail);
+				})
+		);
+		menu.addItem((item) =>
+			item
+				.setTitle(t("nav.lyrics"))
+				.setIcon("type")
+				.setChecked(tab === "currentDisc" && page === "lyrics")
+				.onClick(() => {
+					const detail: NativeNavigateDetail = { tab: "currentDisc", page: "lyrics" };
+					dispatchPanelEvent(anchor, NATIVE_PANEL_EVENT.navigate, detail);
+				})
+		);
+
+		menu.addItem((item) =>
+			item
+				.setTitle(t("nav.rebuild"))
+				.setIcon("database-zap")
+				.onClick(() => dispatchPanelEvent(anchor, NATIVE_PANEL_EVENT.rebuild))
+		);
+		menu.addItem((item) =>
+			item.setTitle(t("nav.settings")).setIcon("settings").onClick(() => void this.plugin.openSettings())
+		);
 	}
 
 	/**
