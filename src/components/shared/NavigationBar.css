@@ -36,5 +36,5 @@
 /* ========== 原生界面：隐藏 WebView 内的 header-nav ========== */
 /* 直接用 body 上的 has-native-chrome 判定，切换原生模式开关时立即生效 */
 .has-native-chrome .music-player.nav-header {
-	display: none !important;
+	display: none;
 }
